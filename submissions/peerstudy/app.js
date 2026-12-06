@@ -8,7 +8,6 @@ const state = {
   seen: new Set(),
   seenMessages: [],
   file: null,
-  received: [],
 };
 
 const ICE = {
@@ -17,6 +16,8 @@ const ICE = {
     { urls: "stun:stun1.l.google.com:19302" },
   ],
 };
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 function identity() {
   return ($("name").value.trim() || "Anonymous").slice(0, 30);
@@ -31,13 +32,13 @@ function setStatus(text, online = false) {
   $("status").classList.toggle("online", online);
 }
 
-function key() {
+function storageKey() {
   return `peerstudy:${room()}`;
 }
 
 function save() {
   localStorage.setItem(
-    key(),
+    storageKey(),
     JSON.stringify({
       messages: state.seenMessages,
       notes: $("notes").value,
@@ -51,7 +52,6 @@ function addMessage(item) {
   }
 
   state.seen.add(item.id);
-
   state.seenMessages = [...state.seenMessages, item].slice(-200);
 
   const element = document.createElement("div");
@@ -84,7 +84,7 @@ function send(payload) {
   return true;
 }
 
-function message(text) {
+function sendChatMessage(text) {
   const item = {
     type: "chat",
     id: crypto.randomUUID(),
@@ -129,7 +129,7 @@ function setupChannel(channel) {
     setStatus("Connection error");
   };
 
-  channel.onmessage = receive;
+  channel.onmessage = receiveMessage;
 }
 
 function makePeerConnection() {
@@ -179,9 +179,9 @@ function waitForIceCandidates(peerConnection) {
   });
 }
 
-function createSignal(object) {
+function createSignal(data) {
   $("outgoing").value = btoa(
-    unescape(encodeURIComponent(JSON.stringify(object))),
+    unescape(encodeURIComponent(JSON.stringify(data))),
   );
 }
 
@@ -267,7 +267,7 @@ async function applySignal() {
   throw new Error("Unexpected connection text.");
 }
 
-function receive(event) {
+function receiveMessage(event) {
   let payload;
 
   try {
@@ -293,10 +293,16 @@ function receive(event) {
   }
 
   if (payload.type === "file-start") {
+    if (!payload.size || payload.size > MAX_FILE_SIZE) {
+      alert("Received file is too large. Maximum allowed size is 10 MB.");
+      state.file = null;
+      return;
+    }
+
     state.file = {
-      name: payload.name,
+      name: payload.name || "shared-file",
       size: payload.size,
-      type: payload.mime,
+      type: payload.mime || "application/octet-stream",
       parts: [],
       received: 0,
     };
@@ -316,7 +322,6 @@ function receive(event) {
 
     if (state.file.received >= state.file.size) {
       const file = state.file;
-
       const link = document.createElement("a");
 
       link.href = URL.createObjectURL(
@@ -339,13 +344,22 @@ async function sendFile(file) {
     return;
   }
 
+  if (file.size > MAX_FILE_SIZE) {
+    alert("File is too large. Maximum allowed size is 10 MB.");
+    return;
+  }
+
+  const safeFileName =
+    file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100) ||
+    "shared-file";
+
   const chunkSize = 12000;
 
   send({
     type: "file-start",
-    name: file.name,
+    name: safeFileName,
     size: file.size,
-    mime: file.type,
+    mime: file.type || "application/octet-stream",
   });
 
   $("progress").value = 0;
@@ -368,10 +382,10 @@ async function sendFile(file) {
   }
 }
 
-function load() {
+function loadSavedData() {
   try {
     const savedData = JSON.parse(
-      localStorage.getItem(key()) || "{}",
+      localStorage.getItem(storageKey()) || "{}",
     );
 
     $("notes").value = savedData.notes || "";
@@ -402,7 +416,7 @@ $("chat-form").onsubmit = (event) => {
   event.preventDefault();
 
   if ($("message").value.trim()) {
-    message($("message").value);
+    sendChatMessage($("message").value);
     $("message").value = "";
   }
 };
@@ -433,6 +447,6 @@ $("clear").onclick = () => {
   save();
 };
 
-$("room").onchange = load;
+$("room").onchange = loadSavedData;
 
-load();
+loadSavedData();
