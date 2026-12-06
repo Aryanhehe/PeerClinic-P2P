@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeerStudy — Decentralised Study Room</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">DECENTRALISED WEB APP</p>
+      <h1>PeerStudy</h1>
+      <p>A private study room where chat, notes, and files travel directly between browsers.</p>
+      <span id="status" class="status">Offline</span>
+    </header>
+
+    <section class="card setup">
+      <h2>Connect two devices</h2>
+      <p class="muted">No server stores your study data. Copy the connection text between devices to establish a WebRTC connection.</p>
+      <div class="grid two">
+        <label>Your name <input id="name" maxlength="30" placeholder="e.g. Aryan"></label>
+        <label>Room code <input id="room" maxlength="24" placeholder="e.g. maths-101"></label>
+      </div>
+      <div class="actions">
+        <button id="create" class="primary">Create connection</button>
+        <button id="join" class="secondary">Join connection</button>
+        <button id="reset" class="ghost">Reset</button>
+      </div>
+      <div class="grid two signal-grid">
+        <label>Connection text to copy
+          <textarea id="outgoing" readonly placeholder="Create or join to generate text"></textarea>
+          <button id="copy" class="small">Copy connection text</button>
+        </label>
+        <label>Paste connection text here
+          <textarea id="incoming" placeholder="Paste the other device's text here"></textarea>
+          <button id="apply" class="small">Apply pasted text</button>
+        </label>
+      </div>
+      <p id="hint" class="hint">Device A clicks Create connection, sends its text to Device B. Device B pastes it, clicks Join connection, and sends the answer back.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="card chat-card">
+        <div class="section-title"><h2>Room chat</h2><button id="clear" class="ghost small">Clear local history</button></div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="message" maxlength="500" placeholder="Write a message..." autocomplete="off">
+          <button class="primary">Send</button>
+        </form>
+      </div>
+      <div class="card notes-card">
+        <div class="section-title"><h2>Shared notes</h2><span id="note-state" class="muted">Local draft</span></div>
+        <textarea id="notes" maxlength="10000" placeholder="Write a plan, questions, or revision notes..."></textarea>
+        <button id="send-notes" class="secondary">Share notes with peer</button>
+        <div class="file-box">
+          <h3>Share a file</h3>
+          <input id="file" type="file">
+          <p class="muted">Files are sent in small chunks so the tab does not receive one huge payload.</p>
+          <progress id="progress" max="100" value="0"></progress>
+          <div id="downloads"></div>
+        </div>
+      </div>
+    </section>
+    <footer>WebRTC DataChannel · localStorage recovery · no application server</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

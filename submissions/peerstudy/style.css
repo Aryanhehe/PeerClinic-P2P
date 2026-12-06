@@ -1,0 +1,286 @@
+:root {
+    --bg: #08111f;
+    --card: #101e32;
+    --card2: #0b1729;
+    --line: #263c58;
+    --text: #edf5ff;
+    --muted: #9bb0c9;
+    --accent: #5eead4;
+    --blue: #7c9cff;
+    --danger: #ff8f8f
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #152d4a 0, #08111f 48%);
+    color: var(--text);
+    font: 16px/1.5 system-ui, Segoe UI, sans-serif;
+    min-height: 100vh
+}
+
+.shell {
+    max-width: 1050px;
+    margin: auto;
+    padding: 28px 16px
+}
+
+.hero {
+    position: relative;
+    margin-bottom: 18px
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .15em;
+    margin: 0
+}
+
+.hero h1 {
+    font-size: clamp(2.3rem, 6vw, 4rem);
+    line-height: 1;
+    margin: 8px 0
+}
+
+.hero p:not(.eyebrow) {
+    color: var(--muted);
+    max-width: 650px
+}
+
+.status {
+    position: absolute;
+    right: 0;
+    top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 5px 12px;
+    color: var(--muted);
+    font-size: .85rem
+}
+
+.status.online {
+    border-color: var(--accent);
+    color: var(--accent)
+}
+
+.card {
+    background: rgba(16, 30, 50, .9);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 14px 40px #0002
+}
+
+h2,
+h3 {
+    margin: 0 0 8px
+}
+
+h2 {
+    font-size: 1.15rem
+}
+
+h3 {
+    font-size: 1rem
+}
+
+.muted {
+    color: var(--muted);
+    font-size: .88rem
+}
+
+.grid {
+    display: grid;
+    gap: 12px
+}
+
+.two {
+    grid-template-columns: 1fr 1fr
+}
+
+label {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 700
+}
+
+input,
+textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card2);
+    color: var(--text);
+    padding: 11px;
+    font: inherit
+}
+
+textarea {
+    min-height: 145px;
+    resize: vertical
+}
+
+.actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin: 15px 0
+}
+
+.signal-grid {
+    margin-top: 8px
+}
+
+.signal-grid textarea {
+    min-height: 125px;
+    font-size: .78rem
+}
+
+.hint {
+    color: #c9d8ea;
+    font-size: .83rem;
+    background: #0b1729;
+    padding: 10px;
+    border-radius: 10px
+}
+
+.primary,
+.secondary,
+.ghost,
+.small {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer
+}
+
+.primary {
+    background: var(--accent);
+    color: #062b2b
+}
+
+.secondary {
+    background: var(--blue);
+    color: #091329
+}
+
+.ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text)
+}
+
+.small {
+    font-size: .82rem;
+    padding: 7px 10px;
+    margin-top: 7px
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 18px;
+    margin-top: 18px
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.messages {
+    height: 360px;
+    overflow: auto;
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.message {
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: #162a44;
+    max-width: 90%;
+    overflow-wrap: anywhere
+}
+
+.message.mine {
+    align-self: flex-end;
+    background: #164d50
+}
+
+.message small {
+    display: block;
+    color: var(--muted);
+    font-size: .7rem
+}
+
+.chat-form {
+    display: flex;
+    gap: 8px
+}
+
+.chat-form input {
+    flex: 1
+}
+
+.notes-card>textarea {
+    min-height: 280px;
+    margin-top: 10px
+}
+
+.file-box {
+    border-top: 1px solid var(--line);
+    margin-top: 18px;
+    padding-top: 16px
+}
+
+progress {
+    width: 100%;
+    margin-top: 12px;
+    height: 12px
+}
+
+#downloads a {
+    display: block;
+    color: var(--accent);
+    margin-top: 10px;
+    overflow-wrap: anywhere
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .78rem;
+    margin: 20px 0
+}
+
+@media(max-width:760px) {
+
+    .two,
+    .workspace {
+        grid-template-columns: 1fr
+    }
+
+    .status {
+        position: static;
+        display: inline-block;
+        margin-top: 8px
+    }
+
+    .messages {
+        height: 280px
+    }
+}
